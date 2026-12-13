@@ -38,7 +38,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: "Client Management",
     items: [
-      { label: "Booking Page", href: `${PAD}/booking`, locked: true },
+      { label: "Booking Page", href: `${PAD}/booking` },
       { label: "Calendar", href: `${PAD}/calendar`, locked: true },
       { label: "Clients", href: `${PAD}/client-hub`, locked: true },
       { label: "Earnings", href: `${PAD}/earnings`, locked: true },
