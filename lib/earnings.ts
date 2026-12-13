@@ -38,7 +38,7 @@ export function toTxns(appts: Appointment[], manual: ManualPayment[], includeMoc
       const refunded = a.refund && a.refund.status !== "none" ? Math.min(a.refund.amount, a.total) : 0;
       return {
         id: a.id, date: dateKeyIST(Date.parse(a.payment.paidAt!)), client: a.client.name, mobile: a.client.phone,
-        service: a.serviceName, via: "Online", gross: a.total, refunded, net: a.total - refunded,
+        service: a.serviceName, via: a.payment.provider === "offline" ? (a.payment.method as Method) : "Online", gross: a.total, refunded, net: a.total - refunded,
         refundPending: a.refund?.status === "pending", manual: false,
       };
     });
