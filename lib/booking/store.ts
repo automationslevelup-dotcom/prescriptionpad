@@ -134,6 +134,12 @@ export async function listAppointments(): Promise<Appointment[]> {
   return all.sort((a, b) => (a.start < b.start ? 1 : -1));
 }
 
+/** Every booking that received money — no row limit, so totals are never cut short. */
+export async function listPaidAppointments(): Promise<Appointment[]> {
+  if (!hasMongo()) return (await fileRead()).filter((a) => a.payment.paidAt);
+  return (await (await apptColl()).find({ "payment.paidAt": { $exists: true } }).toArray()).map(fromDoc) as Appointment[];
+}
+
 /**
  * Atomic compare-and-set: applies `patch` only while the status is one of
  * `whenStatus`. Returns the new document, or null if the precondition failed
