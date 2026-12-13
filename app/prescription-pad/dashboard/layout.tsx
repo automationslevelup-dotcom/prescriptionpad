@@ -1,9 +1,17 @@
-import { Playfair_Display, Poppins } from "next/font/google";
+// Fonts load in the browser (not at build time), so the build never depends on Google Fonts.
+const FONT_CSS = "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap";
+const vars = {
+  "--font-playfair": "'Playfair Display', Georgia, serif",
+  "--font-poppins": "'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif",
+} as React.CSSProperties;
 
-// Fonts are scoped to the dashboard only, so the rest of the pad keeps its current look.
-const playfair = Playfair_Display({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-playfair", display: "swap" });
-const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-poppins", display: "swap" });
-
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`${playfair.variable} ${poppins.variable} font-sans`}>{children}</div>;
+export default function SectionLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div style={vars} className="font-sans">
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      <link rel="stylesheet" href={FONT_CSS} />
+      {children}
+    </div>
+  );
 }
