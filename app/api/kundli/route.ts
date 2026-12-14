@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { verifyToken, COOKIE_NAME } from "@/lib/auth";
-import { CITIES } from "@/lib/calculators";
+import { resolvePlace, tzOffsetHours } from "@/lib/places";
 import { computeKundli, chartSvgDataUri, RASHIS, PLANET_COLORS, isPlanetRetrograde, ayanamsa } from "@/lib/vedic";
 import * as A from "astronomy-engine";
 
@@ -101,15 +101,23 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "invalid_birth", message: "Valid date of birth required." }, { status: 400 });
   }
 
-  // Coordinates: explicit lat/lon win, else look up the named place, else Delhi.
+  // Coordinates: explicit lat/lon win, else resolve the named place. An unknown place is an
+  // ERROR — we never silently fall back to Delhi (that gave a wrong lagna and a wrong D9).
   let lat = Number(b.lat);
   let lon = Number(b.lon);
+  let tz = typeof b.tz === "string" ? b.tz : "";
   let tzone = Number(b.tzone) || 5.5;
+  let placeLabel = String(b.place || "").trim();
   if (!lat || !lon) {
-    const city = CITIES.find((c) => c.name.toLowerCase() === String(b.place || "").toLowerCase()) ?? CITIES.find((c) => c.name === "Delhi") ?? CITIES[0];
-    lat = city.lat;
-    lon = city.lon;
-    tzone = city.tzone;
+    const hit = placeLabel ? await resolvePlace(placeLabel).catch(() => null) : await resolvePlace("Delhi");
+    if (!hit) {
+      return NextResponse.json({ error: "place_not_found", message: `"${placeLabel}" ka location nahi mila — list se apna shehar chuniye.` }, { status: 422 });
+    }
+    lat = hit.lat; lon = hit.lon; tz = hit.tz; placeLabel = hit.label;
+  }
+  if (tz) {
+    const off = tzOffsetHours(tz, y, m, d, hh || 0, mm || 0);
+    if (off != null) tzone = off;
   }
 
   try {
@@ -154,6 +162,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       ok: true,
       kundali: k,
+      meta: { place: placeLabel, lat, lon, tzone, tz },
       varshphal,
       chart: chartSvgDataUri(k, "D1", "#a01414"),
       d9: chartSvgDataUri(k, "D9", "#a01414"),     // Navamsa — UI only
