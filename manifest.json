@@ -6,9 +6,11 @@
   "name": "KundaliPad",
   "orientation": "any",
   "scope": "/",
-  "short_name": "Prescription-pad",
-  "start_url": "/",
-  "theme_color": "#ff0000",
+  "short_name": "Prescriptionpad",
+  "start_url": "/prescriptionpad-9xs3.vercel.app/",
+  "theme_color": "#8d2525",
+  "id": "KundaliPad",
+  "lang": "en",
   "categories": [
     "utilities"
   ]
