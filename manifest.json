@@ -1,0 +1,15 @@
+{
+  "background_color": "#ffffff",
+  "description": "Secure prescription pad workspace for Jyotish Studio.",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "KundaliPad",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Prescription-pad",
+  "start_url": "/",
+  "theme_color": "#ff0000",
+  "categories": [
+    "utilities"
+  ]
+}
