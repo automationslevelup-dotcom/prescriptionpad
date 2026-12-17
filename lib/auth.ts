@@ -139,10 +139,16 @@ export async function authenticate(user: string, pass: string): Promise<LoginRes
     return checkCredentials(user, pass) ? { ok: true, tenant: null } : { ok: false, status: 401, error: "Incorrect username or password" };
   }
   if (!secret()) return { ok: false, status: 503, error: "Server is not configured (ADMIN_SECRET / OWNER_PASSWORD missing)." };
-  const t = await getTenantBySlug(tenant);
   const u = String(user ?? "").trim().toLowerCase();
+  const pw = String(pass ?? "").trim();
+  let t = await getTenantBySlug(tenant);
   // run the hash even for unknown accounts so timing doesn't reveal which sites exist
-  const pwOk = checkPassword(String(pass ?? "").trim(), t?.passHash ?? "00:00");
+  let pwOk = checkPassword(pw, t?.passHash ?? "00:00");
+  if (!t || t.username !== u || !pwOk) {
+    // a just-created account may be missing from this server's 4s cache → re-read once from the database
+    t = await getTenantBySlug(tenant, true);
+    pwOk = checkPassword(pw, t?.passHash ?? "00:00");
+  }
   if (!t || t.username !== u || !pwOk) return { ok: false, status: 401, error: "Incorrect username or password" };
   if (t.status === "suspended") return { ok: false, status: 403, error: "Yeh account abhi band hai. Kripya support se sampark karein." };
   void touchSeen(tenant);
