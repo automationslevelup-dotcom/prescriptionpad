@@ -85,8 +85,8 @@ export const listTenants = (fresh = true) => all(fresh);
 export async function getTenantById(id: string): Promise<TenantRec | null> {
   return (await all(true)).find((t) => t.id === id) ?? null;
 }
-export async function getTenantBySlug(slug: string): Promise<TenantRec | null> {
-  return (await all()).find((t) => t.slug === slug) ?? null;
+export async function getTenantBySlug(slug: string, fresh = false): Promise<TenantRec | null> {
+  return (await all(fresh)).find((t) => t.slug === slug) ?? null;
 }
 export async function slugTaken(slug: string): Promise<boolean> {
   return (await all(true)).some((t) => t.slug === slug);
@@ -221,7 +221,7 @@ export async function completeJoin(id: string, i: { slug: string; username: stri
     if (t.slug) throw new JoinError("Is link se account pehle hi ban chuka hai. Login karein.");
     if (!isPaid(t)) throw new JoinError("Payment abhi confirm nahi hui hai.");
     if (items.some((x) => x.slug === slug)) throw new JoinError("Yeh link name pehle se kisi ne le liya hai. Doosra chunein.");
-    t.slug = slug; t.username = username; t.passHash = hashPassword(i.password);
+    t.slug = slug; t.username = username; t.passHash = hashPassword(String(i.password ?? "").trim());
     t.status = "active"; t.onboardedAt = new Date().toISOString();
     if (!t.expiresAt) t.expiresAt = new Date(Date.now() + PERIOD_DAYS[t.plan] * 86400000).toISOString();
     out = t;
