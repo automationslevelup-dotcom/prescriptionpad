@@ -53,7 +53,13 @@ export function OwnerDashboard({ rootHost }: { rootHost: string }) {
       setRows(d.items); setStats(d.stats); setErr("");
     } catch { setErr("Load nahi ho paya. Internet check karein."); } finally { setLoading(false); }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    const t = setInterval(() => { if (document.visibilityState === "visible") void load(); }, 5000); // new joins/payments show up by themselves
+    const f = () => void load();
+    window.addEventListener("focus", f);
+    return () => { clearInterval(t); window.removeEventListener("focus", f); };
+  }, [load]);
 
   const flash = (t: string, bad = false) => { setToast({ t, bad }); setTimeout(() => setToast(null), bad ? 5000 : 2200); };
   const joinLink = (r: Row) => `${window.location.origin}/join/${r.id}`;
